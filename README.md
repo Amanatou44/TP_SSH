@@ -1,162 +1,263 @@
-# TP : Mise en place du protocole SSH
+# TP : Configuration et utilisation de VNC et noVNC
 
-**DGI-ESP / UCAD, L3 GLSIA, Services Réseaux Avancés, 2026-2027**
-**Enseignant :** Dr. GUEYE
-**Étudiantes :** _Sokhna Aichatou Amanatoulaye Fall_ et _El Hadji Mamadou Thiam_
-**Date :** 18/11/2026
-
----
-
-## Objectif
-
-Comprendre comment utiliser SSH pour sécuriser l'accès à une machine distante : installer un serveur SSH, s'y connecter depuis un client, configurer l'authentification par clés, puis créer un tunnel SSH pour faire transiter d'autres protocoles (HTTP, MariaDB).
+**Cours :** Services Réseaux Avancés, L3 GLSI, DGI-ESP / UCAD 2026-2027
+**Enseignant :** Dr GUEYE
+**Réalisé par :** Sokhna Aichatou Amanatoulaye Fall et El Hadji Mamadou Thiam
 
 ## Environnement
 
 | Élément | Valeur |
 |---|---|
-| Serveur | Machine virtuelle VirtualBox `serveur-ssh`, Ubuntu 24.04.4 LTS |
-| Utilisateur du serveur | `mame` |
-| Réseau du serveur | Accès par pont (Wi-Fi), adresse `192.168.1.21` |
-| Client | PC Windows 11 (client OpenSSH, PowerShell) |
-
-**Différences avec l'énoncé :** Ubuntu 24.04 au lieu de 22.04, un seul serveur (le client est Windows) et la commande `ss` à la place de `netstat`, qui n'est pas installé par défaut.
+| Serveur | Ubuntu 24.04 dans VirtualBox, hôte `serveur-ssh`, utilisateur `mame` |
+| Client | Windows, TigerVNC Viewer 1.16.2 |
+| Adresses IP du serveur | `192.168.1.47` puis `172.20.10.3` (changement de réseau) |
+| Serveur VNC | TigerVNC, bureau XFCE |
 
 ---
 
-## 1. Installation du serveur SSH
+# Partie 1 : Installation et configuration du serveur VNC
 
+## 1. Mise à jour du système
 ```bash
-sudo apt update
-sudo apt install openssh-server
-sudo systemctl enable ssh
-sudo systemctl start ssh
-sudo systemctl status ssh
-apt policy openssh-server
-sudo ss -tlnp | grep 22
+sudo apt update && sudo apt upgrade -y
 ```
+Une installation interrompue a nécessité `sudo dpkg --configure -a`.
 
-Le service est `active (running)` et le port 22 est en écoute.
+![Mise à jour](capture/01-update.png)
 
-![Statut du service SSH](captures/01_status_ssh.png)
-
-![Version d'openssh-server](captures/02_apt_policy.png)
-
-![Port 22 en écoute](captures/03_port22.png)
-
-## 2. Connexion SSH depuis le client Windows
-
-Adresse IP du serveur :
-
+## 2. Installation de TigerVNC
 ```bash
-ip a
+sudo apt install tigervnc-standalone-server -y
+vncserver -version
 ```
+![Installation TigerVNC](capture/02-install-tigervnc.png)
 
-![Adresse IP du serveur](captures/04_ip_a.png)
-
-Connexion depuis Windows :
-
-```powershell
-ssh mame@192.168.1.21
-```
-
-À la première connexion, l'empreinte du serveur est acceptée (`yes`) et enregistrée dans `known_hosts`. Le mot de passe de `mame` est ensuite demandé.
-
-![Connexion depuis Windows](captures/05_connexion_ssh.jpeg)
-
-## 3. Configuration des clés SSH
-
-### Génération de la paire de clés sur le serveur
-
+## 3. Installation de XFCE
 ```bash
-ssh-keygen -t ed25519
-ls -a
-cd .ssh
-ls
-cat id_ed25519.pub
+sudo apt install xfce4 xfce4-goodies -y
+which startxfce4
 ```
+![Installation XFCE](capture/03-install-xfce.png)
 
-Deux fichiers sont créés : `id_ed25519` (clé privée) et `id_ed25519.pub` (clé publique).
-
-![Génération des clés](captures/06_keygen_serveur.jpeg)
-
-
-
-![Clé publique](captures/09_cat_pub.jpeg)
-
-### Connexion sans mot de passe
-
-Le client Windows génère sa propre paire de clés, puis sa clé publique est ajoutée au fichier `~/.ssh/authorized_keys` du serveur :
-
-```powershell
-ssh-keygen -t ed25519
-type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh mame@192.168.1.21 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
-ssh mame@192.168.1.21
-```
-
-Après l'envoi de la clé, la connexion se fait **sans mot de passe**.
-
-![Clés générées sur Windows](captures/10_keygen_windows.jpeg)
-
-
-![Connexion sans mot de passe](captures/12_connexion_sans_mdp.jpeg)
-
-> **Remarque :** l'énoncé demande d'envoyer la clé publique du serveur vers un client Linux avec `scp`. Nous n'avions pas de seconde machine Linux, nous avons donc utilisé la méthode standard (clé du client déposée sur le serveur), qui donne le même résultat attendu : une connexion sans mot de passe.
-
-## 4. Tunnel SSH
-
-### Serveur web Apache
-
+## 4. Initialisation du serveur VNC et mot de passe
 ```bash
-sudo apt install apache2
-sudo systemctl enable apache2
-sudo systemctl start apache2
-sudo systemctl status apache2
-sudo apt install curl
-curl http://127.0.0.1
+vncserver :1
+vncpasswd
 ```
+Le display `:1` correspond au port 5901.
 
-![Apache actif](captures/13_apache_status.png)
+![Premier lancement](capture/04-vncserver-premier-lancement.png)
 
-![Test avec curl](captures/14_curl.png)
-
-### Tunnel vers le serveur web
-
-Depuis Windows :
-
-```powershell
-ssh -L 1024:127.0.0.1:80 mame@192.168.1.21
-```
-
-Le port 1024 du PC est redirigé, de façon chiffrée, vers le port 80 du serveur. Dans le navigateur Windows, `http://localhost:1024` affiche la page par défaut d'Apache.
-
-![Tunnel sur le port 1024](captures/15_tunnel_1024.jpeg)
-
-![Page Apache via localhost:1024](captures/16_navigateur_apache.jpeg)
-
-### Tunnel vers la base de données MariaDB
-
+## 5. Arrêt du serveur
 ```bash
-sudo apt install mariadb-server
-sudo systemctl start mariadb
-sudo systemctl status mariadb
-sudo mysql -e "SHOW DATABASES;"
+vncserver -kill :1
 ```
 
-```powershell
-ssh -L 3307:127.0.0.1:3306 mame@192.168.1.21
+## 6. Fichier `~/.vnc/xstartup`
+
+Contenu final, après correction des problèmes décrits en fin de document :
+```bash
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+exec dbus-launch --exit-with-session startxfce4
 ```
+```bash
+chmod +x /home/mame/.vnc/xstartup
+sudo apt install dbus-x11 -y
+```
+![xstartup](capture/06-xstartup.png)
 
-Le port 3307 du PC est redirigé vers le port 3306 (MariaDB) du serveur.
+## 7. Relance du serveur VNC
+```bash
+vncserver :1
+vncserver -list
+```
+![Relance](capture/07-vncserver-relance.png)
 
-![MariaDB actif](captures/17_mariadb_status.png)
-
-![Liste des bases de données MariaDB](captures/19_mariadb_databases.png)
-
-![Tunnel sur le port 3307](captures/18_tunnel_3307.jpeg)
+Par défaut, TigerVNC n'écoute qu'en local (127.0.0.1). Pour autoriser le réseau :
+```bash
+vncserver -kill :1
+vncserver :1 -localhost no
+```
+![Écoute réseau](capture/07b-vncserver-ecoute-reseau.png)
 
 ---
 
-## Conclusion
+# Partie 2 : Connexion depuis une machine cliente
 
-Ce TP nous a permis d'installer un serveur SSH, de nous y connecter depuis Windows, de configurer une authentification par clés sans mot de passe et de créer des tunnels SSH chiffrés vers un serveur web et une base de données. Il montre que SSH sécurise l'accès distant et permet aussi de protéger d'autres protocoles.
+Le client RealVNC Connect Viewer 8.6.2 impose un compte et ne propose pas de connexion directe par adresse IP. Le client **TigerVNC Viewer**, cité dans le TP, a donc été utilisé.
+
+Test de connectivité :
+```cmd
+ping 192.168.1.47
+```
+![Ping](capture/08a-ping-serveur.png)
+
+Connexion à `192.168.1.47:1` avec le mot de passe VNC :
+
+![Connexion TigerVNC](capture/08-connexion-tigervnc.png)
+![Test des interactions](capture/08b-test-interactions.png)
+
+---
+
+# Partie 3 : Sécurisation avec un tunnel SSH
+
+## 1. Création du tunnel (sur le client)
+```cmd
+ssh -L 5901:localhost:5901 mame@192.168.1.47
+```
+![Tunnel SSH](capture/09-tunnel-ssh.png)
+
+## 2. Connexion via le tunnel
+Dans TigerVNC Viewer, connexion à `localhost:5901`.
+
+![VNC via le tunnel](capture/10-vnc-via-tunnel.png)
+
+## 3. Vérification du chiffrement
+```bash
+sudo tail -n 15 /var/log/auth.log
+```
+La ligne `Accepted password for mame` prouve que la connexion est passée par SSH.
+
+![auth.log](capture/11-verification-auth-log.png)
+
+---
+
+# TP noVNC : accès par navigateur
+
+## Étape 1 : Installation de noVNC
+```bash
+sudo apt install git -y
+cd /opt
+sudo git clone https://github.com/novnc/noVNC.git
+ls /opt/noVNC
+```
+![Clonage noVNC](capture/12-clone-novnc.png)
+
+## Étape 2 : Installation de Websockify
+```bash
+sudo apt install websockify -y
+which websockify
+```
+Sur Ubuntu 24.04, `pip3` est bloqué (environnement géré par le système), donc `apt` a été utilisé à la place.
+
+![Websockify](capture/13-install-websockify.png)
+
+## Étape 3 : Session VNC
+```bash
+vncserver -list
+```
+![Session VNC](capture/14-session-vnc.png)
+
+## Étape 4 : Lancement de noVNC
+```bash
+cd /opt/noVNC
+./utils/novnc_proxy --vnc localhost:5901
+```
+noVNC écoute sur le port 6080.
+
+![Lancement noVNC](capture/15-lancement-novnc.png)
+
+## Étape 5 : Accès par le navigateur
+Le serveur ayant changé d'adresse, test avec `172.20.10.3` :
+
+Navigateur : `http://172.20.10.3:6080/vnc.html`
+
+![noVNC navigateur](capture/16-novnc-navigateur.png)
+
+## Étape 6 : Tunnel SSH pour noVNC
+```cmd
+ssh -L 6080:localhost:6080 mame@172.20.10.3
+```
+![Tunnel noVNC](capture/17-tunnel-novnc.png)
+
+Navigateur : `http://localhost:6080/vnc.html`
+
+![noVNC via tunnel](capture/18-novnc-via-tunnel.png)
+
+## Étape 7 : Démarrage automatique (systemd)
+
+Service VNC `/etc/systemd/system/vncserver@.service` :
+```ini
+[Unit]
+Description=TigerVNC server on display %i
+After=network.target
+
+[Service]
+Type=forking
+User=mame
+ExecStartPre=-/usr/bin/vncserver -kill :%i
+ExecStart=/usr/bin/vncserver :%i
+ExecStop=/usr/bin/vncserver -kill :%i
+
+[Install]
+WantedBy=multi-user.target
+```
+![Service VNC](capture/19-service-vnc.png)
+
+Service noVNC `/etc/systemd/system/novnc.service` :
+```ini
+[Unit]
+Description=noVNC web client
+After=network.target vncserver@1.service
+Wants=vncserver@1.service
+
+[Service]
+Type=simple
+User=mame
+ExecStart=/opt/noVNC/utils/novnc_proxy --vnc localhost:5901
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+![Service noVNC](capture/20-service-novnc.png)
+
+Activation :
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now vncserver@1.service
+sudo systemctl enable --now novnc.service
+```
+![Statut du service VNC](capture/21a-status-vnc.png)
+![Services actifs](capture/21-services-actifs.png)
+
+## Test après redémarrage
+```bash
+sudo reboot
+ss -tln | grep -E "5901|6080"
+```
+![Reboot](capture/22-reboot.png)
+![Ports après reboot](capture/22b-services-apres-reboot.png)
+![noVNC après reboot](capture/23-novnc-apres-reboot.png)
+
+Les ports 5901 et 6080 écoutent sans connexion manuelle : VNC et noVNC démarrent seuls.
+
+---
+
+# Questions de réflexion
+
+**Quelle est l'utilité de Websockify dans l'architecture de noVNC ?**
+Un navigateur ne sait pas ouvrir une connexion TCP brute vers un serveur VNC : il ne parle que HTTP et WebSocket. Websockify fait la traduction : il accepte la connexion WebSocket du navigateur (port 6080) et la transmet en TCP au serveur VNC (port 5901), dans les deux sens.
+
+**Quelles sont les différences entre noVNC et les clients VNC standards ?**
+Un client standard (RealVNC, TigerVNC Viewer) est un programme à installer, qui se connecte directement au port VNC (5901) avec le protocole RFB. noVNC est un client JavaScript qui s'exécute dans le navigateur : rien à installer, mais il passe par Websockify et un serveur web (port 6080).
+
+**Quels sont les avantages et inconvénients de noVNC par rapport à une application VNC native ?**
+- Avantages : aucune installation, multiplateforme, pratique pour dépanner un poste, facile à placer derrière un tunnel SSH.
+- Inconvénients : performances et fonctionnalités plus limitées (transfert de fichiers, presse-papiers), composant supplémentaire à maintenir, et trafic non chiffré en HTTP sans tunnel SSH ou HTTPS.
+
+---
+
+# Difficultés rencontrées et solutions
+
+| Problème | Cause | Solution |
+|---|---|---|
+| `dpkg` interrompu | Extinction brutale pendant une installation | `sudo dpkg --configure -a` |
+| « A X11 server is already running for display :1 » | Verrous restés après un arrêt brutal | `sudo rm -f /tmp/.X1-lock /tmp/.X11-unix/X1` |
+| Session VNC qui s'arrête aussitôt | Conflit avec la session GNOME, `dbus-launch` absent | Installation de `dbus-x11` et `xstartup` avec `unset ...` et `exec dbus-launch ...` |
+| Connexion refusée (10061) | TigerVNC n'écoute qu'en local par défaut | `vncserver :1 -localhost no` |
+| RealVNC Viewer impose un compte | Version 8.6.2 | Utilisation de TigerVNC Viewer |
+| `pip3` bloqué | Ubuntu 24.04 | `sudo apt install websockify` |
+| Authentication failure | Mauvais mot de passe VNC | Recréation avec `vncpasswd` |
+| IP changée | Changement de réseau | Utilisation de `172.20.10.3` |
