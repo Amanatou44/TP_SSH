@@ -23,21 +23,21 @@ sudo apt update && sudo apt upgrade -y
 ```
 Une installation interrompue a nécessité `sudo dpkg --configure -a`.
 
-![Mise à jour](capture/01-update.png)
+![Mise à jour](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/01-update.png)
 
 ## 2. Installation de TigerVNC
 ```bash
 sudo apt install tigervnc-standalone-server -y
 vncserver -version
 ```
-![Installation TigerVNC](capture/02-install-tigervnc.png)
+![Installation TigerVNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/02-install-tigervnc.png)
 
 ## 3. Installation de XFCE
 ```bash
 sudo apt install xfce4 xfce4-goodies -y
 which startxfce4
 ```
-![Installation XFCE](capture/03-install-xfce.png)
+![Installation XFCE](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/03-install-xfce.png)
 
 ## 4. Initialisation du serveur VNC et mot de passe
 ```bash
@@ -46,7 +46,7 @@ vncpasswd
 ```
 Le display `:1` correspond au port 5901.
 
-![Premier lancement](capture/04-vncserver-premier-lancement.png)
+![Premier lancement](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/04-vncserver-premier-lancement.png)
 
 ## 5. Arrêt du serveur
 ```bash
@@ -65,21 +65,21 @@ exec dbus-launch --exit-with-session startxfce4
 chmod +x /home/mame/.vnc/xstartup
 sudo apt install dbus-x11 -y
 ```
-![xstartup](capture/06-xstartup.png)
+![xstartup](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/06-xstartup.png)
 
 ## 7. Relance du serveur VNC
 ```bash
 vncserver :1
 vncserver -list
 ```
-![Relance](capture/07-vncserver-relance.png)
+![Relance](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/07-vncserver-relance.png)
 
 Par défaut, TigerVNC n'écoute qu'en local (127.0.0.1). Pour autoriser le réseau :
 ```bash
 vncserver -kill :1
 vncserver :1 -localhost no
 ```
-![Écoute réseau](capture/07b-vncserver-ecoute-reseau.png)
+![Écoute réseau](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/07b-vncserver-ecoute-reseau.png)
 
 ---
 
@@ -91,12 +91,12 @@ Test de connectivité :
 ```cmd
 ping 192.168.1.47
 ```
-![Ping](capture/08a-ping-serveur.png)
+![Ping](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/08a-ping-serveur.png)
 
 Connexion à `192.168.1.47:1` avec le mot de passe VNC :
 
-![Connexion TigerVNC](capture/08-connexion-tigervnc.png)
-![Test des interactions](capture/08b-test-interactions.png)
+![Connexion TigerVNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/08-connexion-tigervnc.png)
+![Test des interactions](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/08b-test-interactions.png)
 
 ---
 
@@ -106,12 +106,12 @@ Connexion à `192.168.1.47:1` avec le mot de passe VNC :
 ```cmd
 ssh -L 5901:localhost:5901 mame@192.168.1.47
 ```
-![Tunnel SSH](capture/09-tunnel-ssh.png)
+![Tunnel SSH](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/09-tunnel-ssh.png)
 
 ## 2. Connexion via le tunnel
 Dans TigerVNC Viewer, connexion à `localhost:5901`.
 
-![VNC via le tunnel](capture/10-vnc-via-tunnel.png)
+![VNC via le tunnel](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/10-vnc-via-tunnel.png)
 
 ## 3. Vérification du chiffrement
 ```bash
@@ -119,7 +119,7 @@ sudo tail -n 15 /var/log/auth.log
 ```
 La ligne `Accepted password for mame` prouve que la connexion est passée par SSH.
 
-![auth.log](capture/11-verification-auth-log.png)
+![auth.log](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/11-verification-auth-log.png)
 
 ---
 
@@ -132,7 +132,7 @@ cd /opt
 sudo git clone https://github.com/novnc/noVNC.git
 ls /opt/noVNC
 ```
-![Clonage noVNC](capture/12-clone-novnc.png)
+![Clonage noVNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/12-clone-novnc.png)
 
 ## Étape 2 : Installation de Websockify
 ```bash
@@ -141,13 +141,13 @@ which websockify
 ```
 Sur Ubuntu 24.04, `pip3` est bloqué (environnement géré par le système), donc `apt` a été utilisé à la place.
 
-![Websockify](capture/13-install-websockify.png)
+![Websockify](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/13-install-websockify.png)
 
 ## Étape 3 : Session VNC
 ```bash
 vncserver -list
 ```
-![Session VNC](capture/14-session-vnc.png)
+![Session VNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/14-session-vnc.png)
 
 ## Étape 4 : Lancement de noVNC
 ```bash
@@ -156,24 +156,24 @@ cd /opt/noVNC
 ```
 noVNC écoute sur le port 6080.
 
-![Lancement noVNC](capture/15-lancement-novnc.png)
+![Lancement noVNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/15-lancement-novnc.png)
 
 ## Étape 5 : Accès par le navigateur
 Le serveur ayant changé d'adresse, test avec `172.20.10.3` :
 
 Navigateur : `http://172.20.10.3:6080/vnc.html`
 
-![noVNC navigateur](capture/16-novnc-navigateur.png)
+![noVNC navigateur](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/16-novnc-navigateur.png)
 
 ## Étape 6 : Tunnel SSH pour noVNC
 ```cmd
 ssh -L 6080:localhost:6080 mame@172.20.10.3
 ```
-![Tunnel noVNC](capture/17-tunnel-novnc.png)
+![Tunnel noVNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/17-tunnel-novnc.png)
 
 Navigateur : `http://localhost:6080/vnc.html`
 
-![noVNC via tunnel](capture/18-novnc-via-tunnel.png)
+![noVNC via tunnel](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/18-novnc-via-tunnel.png)
 
 ## Étape 7 : Démarrage automatique (systemd)
 
@@ -193,7 +193,7 @@ ExecStop=/usr/bin/vncserver -kill :%i
 [Install]
 WantedBy=multi-user.target
 ```
-![Service VNC](capture/19-service-vnc.png)
+![Service VNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/19-service-vnc.png)
 
 Service noVNC `/etc/systemd/system/novnc.service` :
 ```ini
@@ -211,7 +211,7 @@ Restart=on-failure
 [Install]
 WantedBy=multi-user.target
 ```
-![Service noVNC](capture/20-service-novnc.png)
+![Service noVNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/20-service-novnc.png)
 
 Activation :
 ```bash
@@ -219,17 +219,17 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now vncserver@1.service
 sudo systemctl enable --now novnc.service
 ```
-![Statut du service VNC](capture/21a-status-vnc.png)
-![Services actifs](capture/21-services-actifs.png)
+![Statut du service VNC](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/21a-status-vnc.png)
+![Services actifs](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/21-services-actifs.png)
 
 ## Test après redémarrage
 ```bash
 sudo reboot
 ss -tln | grep -E "5901|6080"
 ```
-![Reboot](capture/22-reboot.png)
-![Ports après reboot](capture/22b-services-apres-reboot.png)
-![noVNC après reboot](capture/23-novnc-apres-reboot.png)
+![Reboot](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/22-reboot.png)
+![Ports après reboot](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/22b-services-apres-reboot.png)
+![noVNC après reboot](https://raw.githubusercontent.com/Amanatou44/TP_SSH/main/TP-VNC-noVNC/captures/23-novnc-apres-reboot.png)
 
 Les ports 5901 et 6080 écoutent sans connexion manuelle : VNC et noVNC démarrent seuls.
 
